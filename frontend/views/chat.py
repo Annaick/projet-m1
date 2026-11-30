@@ -175,6 +175,9 @@ def conversation() -> None:
         st.session_state["conversation_id"] = None
         st.query_params.pop("c", None)
         st.rerun()
+    # Pendant le streaming, Streamlit garde à l'écran (grisés) les éléments de l'accueil
+    # pas encore remplacés : on les masque
+    st.html("<style>.st-key-home { display: none; }</style>")
     st.markdown(f"<div style='font-weight:600; font-size:15px'>{escape(data['conversation']['title'])}</div>", unsafe_allow_html=True)
     for message in data["messages"]:
         if message["role"] == "user":
@@ -192,4 +195,5 @@ def conversation() -> None:
 if conversation_id:
     conversation()
 else:
-    home()
+    with st.container(key="home"):
+        home()

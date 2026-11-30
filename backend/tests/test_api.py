@@ -122,10 +122,19 @@ def test_parametres(client):
     assert client.put("/settings", json={**current, "top_k": 0}).status_code == 422
 
 
-def test_vingt_envois_d_affilee_avec_la_file_reelle(client, monkeypatch):
+def test_vingt_envois_d_affilee_avec_la_file_reelle(client, monkeypatch, tmp_path):
     """Régression : avec les BackgroundTasks, ~15 envois saturaient le pool de connexions SQLite."""
+    from sqlmodel import create_engine
+
+    from app import db
+    from app.db import init_db
     from app.rag import indexer
 
+    # Base fichier avec un vrai pool : le fil d'indexation et les requêtes ont chacun leur connexion.
+    # (Le moteur en mémoire à connexion unique des autres tests mélangerait leurs transactions.)
+    file_engine = create_engine(f"sqlite:///{tmp_path / 'file.db'}", connect_args={"check_same_thread": False, "timeout": 30})
+    init_db(file_engine)
+    monkeypatch.setattr(db, "engine", file_engine)
     monkeypatch.setattr(indexer, "SYNCHRONOUS", False)
     for i in range(20):
         assert client.post("/knowledge/sources/faq", json={"question": f"Question {i} ?", "answer": f"Réponse {i}."}).status_code == 201
