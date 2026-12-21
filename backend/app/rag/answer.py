@@ -140,8 +140,10 @@ def _normalize(text: str) -> str:
 
 
 def is_refusal(text: str) -> bool:
-    """Le LLM dit ne pas trouver la réponse (et ne cite rien)."""
+    """Le LLM dit ne pas trouver la réponse : phrase de refus exacte (même citée), ou formule de refus sans citation."""
     normalized = _normalize(text)
+    if _normalize(REFUSAL) in normalized:
+        return True
     return not _CITATION.search(text) and any(hint in normalized for hint in _REFUSAL_HINTS)
 
 
