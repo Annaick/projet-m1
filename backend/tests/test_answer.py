@@ -12,6 +12,7 @@ def test_refus_detecte_sans_citation():
     assert is_refusal("Les extraits ne contiennent pas d’indication sur ce point.")
     assert not is_refusal("Les extraits ne contiennent pas tout, mais le plafond est de 25 € [1].")
     assert not is_refusal("Le plafond est de 25 € par repas [1].")
+    assert is_refusal("Je ne trouve pas cette information dans la base de connaissances. [1]")
 
 
 def test_relance_courte_enrichie():
